@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{{ t.admin_login_title }}{% endblock %}
+{% block content %}
+<section class="admin-page">
+  <div class="container admin-login-wrap">
+    <form class="admin-login-card" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="admin-login-logo admin-login-logo-white">
+        <img src="{{ url_for('static', filename='images/logo-white.png') }}" alt="{{ t.hero_logo_alt }}" width="72" height="72">
+      </div>
+      <span class="eyebrow">{{ t.admin_login_eyebrow }}</span>
+      <h1><span class="gold-text">{{ t.admin_login_heading }}</span></h1>
+      <p>{{ t.admin_login_desc }}</p>
+      <label>{{ t.admin_password }}<input name="password" type="password" autocomplete="current-password" required placeholder="{{ t.admin_password_ph }}"></label>
+      <button class="button button-gold form-submit" type="submit">{{ t.admin_login_btn }}</button>
+      <div class="admin-auth-links">
+        <a class="admin-forgot-link" href="{{ url_for('admin_forgot_password') }}">{{ t.admin_forgot_link }}</a>
+        <a class="admin-back-link" href="{{ url_for('home') }}">{{ t.admin_back_home }}</a>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}

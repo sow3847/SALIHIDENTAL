@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+{% block title %}{{ t.admin_dash_title }}{% endblock %}
+{% block content %}
+<section class="admin-page">
+  <div class="container">
+    <div class="admin-heading">
+      <div class="admin-heading-brand">
+        <span class="admin-dash-logo">
+          <img src="{{ url_for('static', filename='images/logo-white.png') }}" alt="" width="44" height="44">
+        </span>
+        <div>
+          <span class="eyebrow">{{ t.admin_login_eyebrow }}</span>
+          <h1><span class="gold-text">{{ t.admin_dash_heading }}</span></h1>
+        </div>
+      </div>
+      <div class="admin-heading-actions">
+        <a class="button button-ghost" href="{{ url_for('home') }}">{{ t.admin_back_home }}</a>
+        <form method="post" action="{{ url_for('admin_logout') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="button button-outline" type="submit">{{ t.admin_logout }}</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- KPI Stats -->
+    <div class="admin-stats">
+      <article class="stat-card">
+        <span class="stat-label">{{ t.admin_stat_total }}</span>
+        <strong class="stat-value">{{ stats.total }}</strong>
+      </article>
+      <article class="stat-card stat-pending">
+        <span class="stat-label">{{ t.admin_stat_pending }}</span>
+        <strong class="stat-value">{{ stats.pending }}</strong>
+      </article>
+      <article class="stat-card stat-confirmed">
+        <span class="stat-label">{{ t.admin_stat_confirmed }}</span>
+        <strong class="stat-value">{{ stats.confirmed }}</strong>
+      </article>
+      <article class="stat-card stat-cancelled">
+        <span class="stat-label">{{ t.admin_stat_cancelled }}</span>
+        <strong class="stat-value">{{ stats.cancelled }}</strong>
+      </article>
+    </div>
+
+    <!-- Opening Hours Card -->
+    <section class="admin-settings">
+      <div>
+        <h2>{{ t.admin_hours_title }}</h2>
+        <p>{{ t.admin_hours_desc }}</p>
+      </div>
+      <form method="post" action="{{ url_for('update_opening_hours') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label for="opening-hours">{{ t.admin_hours_label }}</label>
+        <textarea id="opening-hours" name="opening_hours" maxlength="500" required>{{ opening_hours }}</textarea>
+        <button class="button button-gold" type="submit">{{ t.admin_hours_save }}</button>
+      </form>
+    </section>
+
+    <!-- Single Admin Account & Recovery Settings -->
+    <section class="admin-account-grid">
+      <article class="admin-panel">
+        <h2>{{ t.admin_account_title }}</h2>
+        <p>{{ t.admin_account_desc }}</p>
+        <form method="post" action="{{ url_for('update_recovery_info') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <label>{{ t.admin_recovery_email }}
+            <input name="recovery_email" type="email" maxlength="160" value="{{ recovery_email }}" placeholder="admin@example.com" dir="ltr">
+          </label>
+          <label>{{ t.admin_recovery_phone }}
+            <input name="recovery_phone" type="tel" maxlength="30" value="{{ recovery_phone }}" placeholder="+22248813756" dir="ltr">
+          </label>
+          <button class="button button-gold" type="submit">{{ t.admin_recovery_save }}</button>
+        </form>
+        <div class="delivery-pills">
+          <span class="delivery-pill {% if smtp_ready %}is-on{% else %}is-off{% endif %}">
+            {% if smtp_ready %}{{ t.admin_smtp_on }}{% else %}{{ t.admin_smtp_off }}{% endif %}
+          </span>
+          <span class="delivery-pill {% if twilio_ready %}is-on{% else %}is-off{% endif %}">
+            {% if twilio_ready %}{{ t.admin_sms_on }}{% else %}{{ t.admin_sms_off }}{% endif %}
+          </span>
+        </div>
+      </article>
+
+      <article class="admin-panel">
+        <h2>{{ t.admin_change_pw_title }}</h2>
+        <form method="post" action="{{ url_for('change_admin_password') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <label>{{ t.admin_current_pw }}
+            <input name="current_password" type="password" autocomplete="current-password" required>
+          </label>
+          <label>{{ t.admin_reset_new_pw }}
+            <input name="new_password" type="password" minlength="6" autocomplete="new-password" required>
+          </label>
+          <label>{{ t.admin_reset_confirm_pw }}
+            <input name="confirm_password" type="password" minlength="6" autocomplete="new-password" required>
+          </label>
+          <button class="button button-outline" type="submit">{{ t.admin_change_pw_btn }}</button>
+        </form>
+      </article>
+    </section>
+
+    <!-- Appointments Section -->
+    <section class="appointments-section">
+      <div class="admin-section-heading">
+        <div>
+          <h2>{{ t.admin_appts_title }}</h2>
+          <p>{{ t.admin_appts_desc }}</p>
+        </div>
+        <span class="count-pill">{{ appointments|length }} {{ t.admin_count_suffix }}</span>
+      </div>
+
+      <!-- Filter Tabs & Search -->
+      <div class="admin-toolbar">
+        <div class="filter-pills" role="navigation" aria-label="Filter appointments">
+          <a href="{{ url_for('admin_dashboard', status='all', q=search_query or None) }}" class="filter-pill {% if status_filter == 'all' %}is-active{% endif %}">{{ t.admin_filter_all }} ({{ stats.total }})</a>
+          <a href="{{ url_for('admin_dashboard', status='pending', q=search_query or None) }}" class="filter-pill {% if status_filter == 'pending' %}is-active{% endif %}">{{ t.admin_stat_pending }} ({{ stats.pending }})</a>
+          <a href="{{ url_for('admin_dashboard', status='confirmed', q=search_query or None) }}" class="filter-pill {% if status_filter == 'confirmed' %}is-active{% endif %}">{{ t.admin_stat_confirmed }} ({{ stats.confirmed }})</a>
+          <a href="{{ url_for('admin_dashboard', status='cancelled', q=search_query or None) }}" class="filter-pill {% if status_filter == 'cancelled' %}is-active{% endif %}">{{ t.admin_stat_cancelled }} ({{ stats.cancelled }})</a>
+        </div>
+        <form class="admin-search" method="get" action="{{ url_for('admin_dashboard') }}">
+          <input type="hidden" name="status" value="{{ status_filter }}">
+          <input type="search" name="q" value="{{ search_query }}" placeholder="{{ t.admin_search_ph }}" aria-label="{{ t.admin_search_ph }}">
+        </form>
+      </div>
+
+      {% if appointments %}
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>{{ t.admin_th_name }}</th>
+                <th>{{ t.admin_th_phone }}</th>
+                <th>{{ t.admin_th_service }}</th>
+                <th>{{ t.admin_th_slot }}</th>
+                <th>{{ t.admin_th_created }}</th>
+                <th>{{ t.admin_th_status }}</th>
+                <th>{{ t.admin_th_actions }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for appointment in appointments %}
+              <tr>
+                <td data-label="{{ t.admin_th_name }}"><strong>{{ appointment.name }}</strong></td>
+                <td data-label="{{ t.admin_th_phone }}"><a href="tel:{{ appointment.phone }}">{{ appointment.phone }}</a></td>
+                <td data-label="{{ t.admin_th_service }}">{{ t.services[appointment.service].title if appointment.service in t.services else appointment.service }}</td>
+                <td data-label="{{ t.admin_th_slot }}" dir="ltr">{{ appointment.preferred_date }} · {{ appointment.preferred_time }}</td>
+                <td data-label="{{ t.admin_th_created }}" dir="ltr">{{ appointment.created_at[:10] }}</td>
+                <td data-label="{{ t.admin_th_status }}">
+                  <form class="status-form" method="post" action="{{ url_for('update_appointment_status', appointment_id=appointment.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <select name="status" class="status-select status-{{ appointment.status }}" aria-label="{{ appointment.name }}">
+                      {% for value, label in appointment_statuses.items() %}
+                        <option value="{{ value }}" {% if appointment.status == value %}selected{% endif %}>{{ label }}</option>
+                      {% endfor %}
+                    </select>
+                    <button class="button button-small" type="submit">{{ t.admin_update_btn }}</button>
+                  </form>
+                </td>
+                <td data-label="{{ t.admin_th_actions }}">
+                  <form method="post" action="{{ url_for('delete_appointment', appointment_id=appointment.id) }}" data-confirm="{{ t.admin_delete_confirm }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="button button-danger-sm" type="submit">{{ t.admin_delete_btn }}</button>
+                  </form>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <span class="empty-logo-white">
+            <img src="{{ url_for('static', filename='images/logo-white.png') }}" alt="" width="44" height="44">
+          </span>
+          <p>{{ t.admin_empty }}</p>
+        </div>
+      {% endif %}
+    </section>
+  </div>
+</section>
+{% endblock %}

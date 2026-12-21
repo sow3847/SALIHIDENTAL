@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="{{ t.lang_code }}" dir="{{ t.dir }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070708">
+  <meta name="color-scheme" content="dark">
+  <title>{% block title %}{{ t.base_title }}{% endblock %}</title>
+  <meta name="description" content="{{ t.meta_description }}">
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/favicon.png') }}">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='images/favicon.png') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="{{ url_for('static', filename='js/script.js') }}" defer></script>
+</head>
+<body class="lang-{{ lang }}">
+  <div class="scroll-progress" aria-hidden="true"></div>
+
+  <header class="site-header" data-header>
+    <div class="container header-inner">
+      <a class="brand" href="{{ url_for('home') }}" aria-label="{{ t.brand_aria }}">
+        <span class="brand-logo-wrap brand-logo-white">
+          <img class="brand-logo" src="{{ url_for('static', filename='images/logo-white.png') }}" alt="{{ t.hero_logo_alt }}" width="48" height="48">
+        </span>
+        <span class="brand-copy">
+          <strong>{{ t.brand_name }}</strong>
+          <small>{{ t.brand_sub }}</small>
+        </span>
+      </a>
+
+      <div class="header-right">
+        <div class="lang-switcher" role="group" aria-label="Language">
+          <a href="{{ url_for('switch_language', lang_code='ar') }}" class="lang-btn {% if lang == 'ar' %}is-active{% endif %}" hreflang="ar">AR</a>
+          <a href="{{ url_for('switch_language', lang_code='fr') }}" class="lang-btn {% if lang == 'fr' %}is-active{% endif %}" hreflang="fr">FR</a>
+          <a href="{{ url_for('switch_language', lang_code='en') }}" class="lang-btn {% if lang == 'en' %}is-active{% endif %}" hreflang="en">EN</a>
+        </div>
+
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="{{ t.menu_open }}">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+
+      <nav class="main-nav" id="main-nav" aria-label="{{ t.nav_label }}">
+        <a href="{{ url_for('home') }}#services">{{ t.nav_services }}</a>
+        <a href="{{ url_for('home') }}#gallery">{{ t.nav_gallery }}</a>
+        <a href="{{ url_for('home') }}#about">{{ t.nav_about }}</a>
+        <a href="{{ url_for('home') }}#contact">{{ t.nav_contact }}</a>
+        <a class="nav-admin" href="{{ url_for('admin_dashboard' if session.get('admin_logged_in') else 'admin_login') }}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span>{{ t.nav_admin }}</span>
+        </a>
+        <a class="nav-cta" href="{{ url_for('home') }}#booking">
+          <span>{{ t.nav_cta }}</span>
+          <span class="btn-arrow" aria-hidden="true">{% if t.dir == 'rtl' %}←{% else %}→{% endif %}</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="container flash-list" role="status" aria-live="polite">
+        {% for category, message in messages %}
+          <div class="flash flash-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <main>{% block content %}{% endblock %}</main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <a class="brand footer-brand" href="{{ url_for('home') }}">
+        <span class="brand-logo-wrap brand-logo-white">
+          <img class="brand-logo" src="{{ url_for('static', filename='images/logo-white.png') }}" alt="" width="44" height="44" loading="lazy">
+        </span>
+        <span class="brand-copy">
+          <strong>{{ t.brand_name }}</strong>
+          <small>{{ t.brand_sub_city }}</small>
+        </span>
+      </a>
+      <p class="footer-address">{{ t.contact_address_text }}</p>
+      <div class="footer-links">
+        <a href="tel:+22248813756" dir="ltr">+222 48 81 37 56</a>
+        <span class="footer-sep" aria-hidden="true">•</span>
+        <a href="{{ url_for('admin_login') }}">{{ t.footer_admin }}</a>
+      </div>
+    </div>
+    <div class="container copyright">
+      <span>{{ t.footer_rights }}</span>
+    </div>
+  </footer>
+</body>
+</html>
