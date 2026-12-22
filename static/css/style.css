@@ -966,6 +966,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .booking-phone span { color: var(--gold); font-size: 12px; font-weight: 700; }
 .booking-phone a { width: fit-content; color: var(--ivory); font-size: 17px; font-weight: 700; direction: ltr; }
 .booking-phone a:hover { color: var(--gold-bright); }
+.booking-contact-link { display: flex; align-items: center; gap: 9px; }
+.booking-contact-link svg { width: 19px; height: 19px; flex: 0 0 auto; }
+.booking-phone .booking-whatsapp-label { color: #25d366; }
+.booking-phone a.booking-whatsapp-link:hover { color: #25d366; }
 
 .booking-logo-chip {
   margin-top: 28px;
