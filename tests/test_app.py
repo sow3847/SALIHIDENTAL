@@ -151,7 +151,7 @@ class ClinicWebsiteTests(unittest.TestCase):
             follow_redirects=True,
         )
         self.assertEqual(response.status_code, 200)
-        self.assertIn("وصل طلبك", response.get_data(as_text=True))
+        self.assertIn("تم إرسال طلب موعدك بنجاح", response.get_data(as_text=True))
 
         response = self.client.post(
             "/admin/login",

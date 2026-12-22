@@ -1080,9 +1080,26 @@ input:focus, select:focus, textarea:focus {
 .copyright { padding-top: 18px; border-top: 1px solid rgba(255, 255, 255, 0.06); color: var(--pewter); font-size: 12px; text-align: center; }
 
 /* ---------- Flash Messages ---------- */
-.flash-list { position: relative; z-index: 20; margin-top: 16px; }
+.flash-list {
+  position: fixed;
+  inset-block-start: 96px;
+  inset-inline: 0;
+  z-index: 130;
+  width: min(1180px, calc(100% - 48px));
+  margin-inline: auto;
+  pointer-events: none;
+}
 .flash { margin: 8px 0; padding: 13px 18px; border-radius: var(--radius-sm); border: 1px solid; font-size: 14px; font-weight: 600; }
-.flash-success { border-color: rgba(111, 207, 151, 0.45); background: rgba(24, 61, 39, 0.65); color: #b7f0cc; }
+.flash-success {
+  border-color: rgba(111, 207, 151, 0.45);
+  background: rgba(24, 61, 39, 0.65);
+  color: #b7f0cc;
+  animation: flash-success-dismiss 5s ease forwards;
+}
+@keyframes flash-success-dismiss {
+  0%, 80% { opacity: 1; visibility: visible; }
+  100% { opacity: 0; visibility: hidden; }
+}
 .flash-error { border-color: rgba(235, 111, 111, 0.45); background: rgba(74, 24, 24, 0.65); color: #ffc5c5; }
 
 /* ---------- Admin / Direction Dashboard ---------- */
